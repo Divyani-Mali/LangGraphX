@@ -2,3 +2,10 @@
 __pycache__/
 *.pyc
 myenv/
+
+*.db
+*.db-shm
+*.db-wal
+
+
+chroma_db/

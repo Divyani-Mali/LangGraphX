@@ -34,6 +34,20 @@ llm = ChatGoogleGenerativeAI(
 # Tools
 search_tool = DuckDuckGoSearchResults(region = "us-en")
 
+news_tool = DuckDuckGoSearchResults(region="us-en", max_results=5)
+
+
+@tool
+def translate_text(text: str, target_lang: str) -> str:
+    """
+    Translate text to a target language using Gemini.
+    Example: translate_text("Hello", "French")
+    """
+    prompt = f"Translate the following text to {target_lang}: {text}"
+    response = llm.invoke(prompt)
+    return response.content
+
+
 @tool
 def calculator(first_num: float, second_num : float, operation: str) -> dict:
     """
@@ -85,7 +99,7 @@ def get_daily_quote(tool_input: str = "") -> str:
 
 
 # Make a tool list
-tools = [get_stock_price, search_tool, calculator, get_daily_quote]
+tools = [get_stock_price, search_tool, calculator, get_daily_quote,news_tool, translate_text]
 
 # Make the LLM tool-aware
 llm_with_tools = llm.bind_tools(tools)
