@@ -1,0 +1,1 @@
+RAG stands for Retrieval-Augmented Generation. It is a method where language models retrieve relevant documents and use them to generate answers more accurately.
