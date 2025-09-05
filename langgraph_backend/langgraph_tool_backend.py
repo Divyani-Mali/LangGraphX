@@ -4,7 +4,7 @@ from langchain_core.messages import BaseMessage, HumanMessage, AIMessage
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.graph.message import add_messages
-from langgraph.prebuilt import ToolNode, tools_condition
+from langgraph.prebuilt import ToolNode
 from langchain_community.tools import DuckDuckGoSearchResults
 from langchain_core.tools import tool
 from langgraph_backend.langgraph_rag_backend import rag_answer
@@ -96,10 +96,18 @@ def get_daily_quote(tool_input: str = "") -> str:
     """Fetch a random motivational quote for LangChain agent"""
     return fetch_daily_quote_core()
 
-
+@tool
+def analyze_sentiment(text: str) -> str:
+    """
+    Analyze the sentiment of the given text.
+    Returns: Positive, Neutral, or Negative
+    """
+    prompt = f"Analyze the sentiment of the following text and reply with only one word: Positive, Neutral, or Negative.\n\nText: {text}"
+    response = llm.invoke(prompt)
+    return response.content.strip()
 
 # Make a tool list
-tools = [get_stock_price, search_tool, calculator, get_daily_quote,news_tool, translate_text]
+tools = [get_stock_price, search_tool, calculator, get_daily_quote,news_tool, translate_text, analyze_sentiment]
 
 # Make the LLM tool-aware
 llm_with_tools = llm.bind_tools(tools)
@@ -123,6 +131,17 @@ def chat_node(state: ChatState):
     messages = state["messages"]
     last_msg = messages[-1].content.lower()
 
+    # Get sentiment
+    sentiment = analyze_sentiment(last_msg)
+
+    # Adjust prompt based on sentiment
+    if sentiment.lower() == "negative":
+        adjustment_prompt = "Reply in a kind and empathetic tone."
+    elif sentiment.lower() == "positive":
+        adjustment_prompt = "Reply in an upbeat and friendly tone."
+    else:
+        adjustment_prompt = "Reply normally."
+
     # 1. Simple routing for RAG
     if "document" in last_msg or "knowledge" in last_msg or "explain" in last_msg:
         return {"route": "rag"}
@@ -133,7 +152,7 @@ def chat_node(state: ChatState):
         return {"messages": [response], "route": "tools"}
 
     # 3. General LLM response
-    response = llm_with_tools.invoke(messages)
+    response = llm_with_tools.invoke(messages+ [AIMessage(content=adjustment_prompt)])
     if getattr(response, "tool_calls", None):
         return {"messages": [response], "route": "tools"}
     else:
