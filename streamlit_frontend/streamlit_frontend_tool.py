@@ -71,7 +71,7 @@ st.sidebar.info(fetch_quote())
 if 'quote_shown' not in st.session_state:
     st.session_state['quote_shown'] = True
     st.info(fetch_quote())
-st.sidebar.title('LangGraph Chatbot')
+st.sidebar.title('LangGraphX')
 
 if st.sidebar.button('New Chat', key="new_chat_btn"):
     reset_chat()

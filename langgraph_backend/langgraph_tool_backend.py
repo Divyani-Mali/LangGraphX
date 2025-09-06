@@ -198,7 +198,6 @@ graph.add_conditional_edges(
     },
 )
 
-
 graph.add_edge("tools","chat_node")
 graph.add_edge("rag_node", "chat_node")
 
